@@ -141,7 +141,7 @@ const DEFAULT_APPS = [
     pinned: false
   },
 
-  // --- Social Media ---
+  // --- Social Media & Video Streaming ---
   {
     id: 'youtube',
     name: 'YouTube',
@@ -154,6 +154,17 @@ const DEFAULT_APPS = [
     badge: 'Video'
   },
   {
+    id: 'youtube-mobile',
+    name: 'YouTube Mobile',
+    category: 'Social Media',
+    url: 'https://m.youtube.com',
+    icon: 'fa-brands fa-youtube',
+    color: '#FF0000',
+    description: 'YouTube optimized for mobile viewing',
+    pinned: false,
+    badge: 'Mobile'
+  },
+  {
     id: 'instagram',
     name: 'Instagram',
     category: 'Social Media',
@@ -162,6 +173,17 @@ const DEFAULT_APPS = [
     color: '#E1306C',
     description: 'Photos, reels, stories & creator messaging',
     pinned: false
+  },
+  {
+    id: 'instagram-mobile',
+    name: 'Instagram Mobile',
+    category: 'Social Media',
+    url: 'https://m.instagram.com',
+    icon: 'fa-brands fa-instagram',
+    color: '#E1306C',
+    description: 'Instagram optimized for mobile',
+    pinned: false,
+    badge: 'Mobile'
   },
   {
     id: 'twitter',
@@ -174,6 +196,17 @@ const DEFAULT_APPS = [
     pinned: false
   },
   {
+    id: 'twitter-mobile',
+    name: 'X (Twitter) Mobile',
+    category: 'Social Media',
+    url: 'https://mobile.twitter.com',
+    icon: 'fa-brands fa-x-twitter',
+    color: '#FFFFFF',
+    description: 'X optimized for mobile viewing',
+    pinned: false,
+    badge: 'Mobile'
+  },
+  {
     id: 'linkedin',
     name: 'LinkedIn',
     category: 'Social Media',
@@ -184,6 +217,17 @@ const DEFAULT_APPS = [
     pinned: false
   },
   {
+    id: 'linkedin-mobile',
+    name: 'LinkedIn Mobile',
+    category: 'Social Media',
+    url: 'https://m.linkedin.com',
+    icon: 'fa-brands fa-linkedin',
+    color: '#0A66C2',
+    description: 'LinkedIn mobile app experience',
+    pinned: false,
+    badge: 'Mobile'
+  },
+  {
     id: 'reddit',
     name: 'Reddit',
     category: 'Social Media',
@@ -191,6 +235,80 @@ const DEFAULT_APPS = [
     icon: 'fa-brands fa-reddit',
     color: '#FF4500',
     description: 'Communities, forums, topics & discussions',
+    pinned: false
+  },
+  {
+    id: 'reddit-mobile',
+    name: 'Reddit Mobile',
+    category: 'Social Media',
+    url: 'https://m.reddit.com',
+    icon: 'fa-brands fa-reddit',
+    color: '#FF4500',
+    description: 'Reddit mobile optimized view',
+    pinned: false,
+    badge: 'Mobile'
+  },
+  {
+    id: 'tiktok',
+    name: 'TikTok',
+    category: 'Social Media',
+    url: 'https://www.tiktok.com',
+    icon: 'fa-brands fa-tiktok',
+    color: '#25F4EE',
+    description: 'Short-form videos, trends & creators',
+    pinned: false,
+    badge: 'Trending'
+  },
+  {
+    id: 'tiktok-mobile',
+    name: 'TikTok Mobile',
+    category: 'Social Media',
+    url: 'https://m.tiktok.com',
+    icon: 'fa-brands fa-tiktok',
+    color: '#25F4EE',
+    description: 'TikTok native mobile experience',
+    pinned: false,
+    badge: 'Mobile'
+  },
+  {
+    id: 'twitch',
+    name: 'Twitch',
+    category: 'Social Media',
+    url: 'https://www.twitch.tv',
+    icon: 'fa-brands fa-twitch',
+    color: '#9146FF',
+    description: 'Live streaming, gaming & creators',
+    pinned: false
+  },
+  {
+    id: 'twitch-mobile',
+    name: 'Twitch Mobile',
+    category: 'Social Media',
+    url: 'https://m.twitch.tv',
+    icon: 'fa-brands fa-twitch',
+    color: '#9146FF',
+    description: 'Twitch mobile streaming platform',
+    pinned: false,
+    badge: 'Mobile'
+  },
+  {
+    id: 'snapchat',
+    name: 'Snapchat',
+    category: 'Social Media',
+    url: 'https://www.snapchat.com',
+    icon: 'fa-brands fa-snapchat',
+    color: '#FFFC00',
+    description: 'Stories, messaging & AR filters',
+    pinned: false
+  },
+  {
+    id: 'pinterest',
+    name: 'Pinterest',
+    category: 'Social Media',
+    url: 'https://www.pinterest.com',
+    icon: 'fa-brands fa-pinterest',
+    color: '#E60023',
+    description: 'Visual inspiration, pins & ideas',
     pinned: false
   },
 
@@ -277,53 +395,59 @@ const DEFAULT_INBOX_ITEMS = [
   }
 ];
 
-const DEFAULT_NOTIFICATIONS = [
-  {
-    id: 'notif-1',
-    appId: 'whatsapp',
-    appName: 'WhatsApp',
+// REAL-TIME NOTIFICATIONS CONFIG
+// These are triggered from actual app events, not fake demos
+const REAL_TIME_NOTIFICATION_SOURCES = {
+  whatsapp: {
+    enabled: true,
+    checkInterval: 30000, // 30 seconds
+    endpoint: null, // User configures via API
     icon: 'fa-brands fa-whatsapp',
-    color: '#25D366',
-    title: 'New message from Project Team',
-    message: 'Sarah: Please check the latest design updates.',
-    time: '5m ago',
-    unread: true,
-    type: 'message'
+    color: '#25D366'
   },
-  {
-    id: 'notif-2',
-    appId: 'youtube',
-    appName: 'YouTube',
-    icon: 'fa-brands fa-youtube',
-    color: '#FF0000',
-    title: 'New Video Uploaded',
-    message: 'Google DeepMind just published a new AI breakthrough video.',
-    time: '20m ago',
-    unread: true,
-    type: 'video'
-  },
-  {
-    id: 'notif-3',
-    appId: 'github',
-    appName: 'GitHub',
+  github: {
+    enabled: true,
+    checkInterval: 60000, // 1 minute
+    endpoint: 'https://api.github.com/user/notifications',
     icon: 'fa-brands fa-github',
-    color: '#F0F6FC',
-    title: 'Pull Request Review Requested',
-    message: 'Main branch build succeeded. 1 review pending.',
-    time: '1h ago',
-    unread: false,
-    type: 'alert'
+    color: '#F0F6FC'
   },
-  {
-    id: 'notif-4',
-    appId: 'gemini',
-    appName: 'Google Gemini',
-    icon: 'fa-solid fa-wand-magic-sparkles',
-    color: '#4E88F5',
-    title: 'Gemini Workspace Ready',
-    message: 'Multimodal AI prompt runner is ready for your questions.',
-    time: '2h ago',
-    unread: false,
-    type: 'system'
+  youtube: {
+    enabled: true,
+    checkInterval: 120000, // 2 minutes
+    endpoint: null, // YouTube API requires OAuth
+    icon: 'fa-brands fa-youtube',
+    color: '#FF0000'
+  },
+  gmail: {
+    enabled: true,
+    checkInterval: 45000, // 45 seconds
+    endpoint: 'https://www.googleapis.com/gmail/v1/users/me/messages/unread',
+    icon: 'fa-solid fa-envelope',
+    color: '#EA4335'
+  },
+  slack: {
+    enabled: true,
+    checkInterval: 20000, // 20 seconds
+    endpoint: null, // Slack webhook
+    icon: 'fa-brands fa-slack',
+    color: '#ECB22E'
+  },
+  twitter: {
+    enabled: true,
+    checkInterval: 60000, // 1 minute
+    endpoint: null, // Twitter API endpoint
+    icon: 'fa-brands fa-x-twitter',
+    color: '#FFFFFF'
+  },
+  linkedin: {
+    enabled: true,
+    checkInterval: 120000, // 2 minutes
+    endpoint: null, // LinkedIn API
+    icon: 'fa-brands fa-linkedin',
+    color: '#0A66C2'
   }
-];
+};
+
+// Default empty notifications - NO FAKE DATA
+const DEFAULT_NOTIFICATIONS = [];
