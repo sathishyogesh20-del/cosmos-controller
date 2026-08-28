@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cosmos Controller - Unified Communication, Social & AI Workspace</title>
+  
+  <!-- SEO & PWA Meta -->
+  <meta name="description" content="Cosmos Controller - All-in-one workspace connecting WhatsApp, Botim, Slack, Teams, Gmail, YouTube, Social Media, Gemini, ChatGPT, Claude, and GitHub with live notifications and Google authentication.">
+  <meta name="theme-color" content="#0B0F19">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236366F1'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="dark">
+
+  <!-- 0. GOOGLE AUTHENTICATION OVERLAY (Shown only if not logged in) -->
+  <div class="auth-overlay" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <i class="fa-solid fa-layer-group"></i>
+      </div>
+      <h1 class="auth-title">Cosmos Controller</h1>
+      <p class="auth-subtitle">
+        Your private unified command center for communications, social media, AI assistants, and productivity tools.
+      </p>
+
+      <!-- Google Sign-In Button -->
+      <button class="google-auth-btn" id="btnGoogleSignIn">
+        <svg width="20" height="20" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17Z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.26v3.15C3.25 21.36 7.33 24 12 24Z"/>
+          <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.14-1.55.38-2.27V6.58H1.26C.46 8.17 0 10.03 0 12s.46 3.83 1.26 5.42l4.02-3.15Z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.25 2.64 1.26 6.58l4.02 3.15c.95-2.83 3.6-4.98 6.72-4.98Z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <!-- Guest / Local Option -->
+      <button class="guest-auth-btn" id="btnGuestSignIn">
+        <i class="fa-solid fa-user-shield"></i> Continue with Local Profile
+      </button>
+
+      <p class="auth-footer-note">
+        🔒 100% Private. Your login and workspace settings are securely remembered so you will stay signed in automatically.
+      </p>
+    </div>
+  </div>
+
+  <!-- Live Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div id="app-root">
+
+    <!-- 1. LEFT SIDEBAR CATEGORY DOCK -->
+    <aside class="sidebar-dock" id="sidebarDock">
+      <div class="brand-logo tooltip-wrap" id="btnHome" title="Cosmos Controller Home">
+        <i class="fa-solid fa-layer-group"></i>
+        <span class="tooltip-text">Home Dashboard (Esc)</span>
+      </div>
+
+      <!-- Category Navigation Hubs (Clean & uncluttered) -->
+      <nav class="dock-nav">
+        <button class="dock-btn tooltip-wrap active" data-sidebar-filter="all" id="sideNavAll">
+          <i class="fa-solid fa-house"></i>
+          <div class="dock-indicator"></div>
+          <span class="tooltip-text">All Apps</span>
+        </button>
+
+        <button class="dock-btn tooltip-wrap" data-sidebar-filter="Communication" id="sideNavComm">
+          <i class="fa-solid fa-comments" style="color: #25D366;"></i>
+          <div class="dock-indicator"></div>
+          <span class="tooltip-text">Communication Hub</span>
+        </button>
+
+        <button class="dock-btn tooltip-wrap" data-sidebar-filter="AI Assistants" id="sideNavAI">
+          <i class="fa-solid fa-wand-magic-sparkles" style="color: #4E88F5;"></i>
+          <div class="dock-indicator"></div>
+          <span class="tooltip-text">AI Assistants Hub</span>
+        </button>
+
+        <!-- NEW: Social Media Hub -->
+        <button class="dock-btn tooltip-wrap" data-sidebar-filter="Social Media" id="sideNavSocial">
+          <i class="fa-brands fa-youtube" style="color: #FF0000;"></i>
+          <div class="dock-indicator"></div>
+          <span class="tooltip-text">Social Media & YouTube</span>
+        </button>
+
+        <button class="dock-btn tooltip-wrap" data-sidebar-filter="Productivity" id="sideNavWork">
+          <i class="fa-solid fa-briefcase" style="color: #F59E0B;"></i>
+          <div class="dock-indicator"></div>
+          <span class="tooltip-text">Work & Productivity Hub</span>
+        </button>
+
+        <button class="dock-btn tooltip-wrap" data-sidebar-filter="pinned" id="sideNavPinned">
+          <i class="fa-solid fa-star" style="color: #ECB22E;"></i>
+          <div class="dock-indicator"></div>
+          <span class="tooltip-text">Favorites / Pinned</span>
+        </button>
+
+        <div class="dock-divider"></div>
+
+        <!-- Notification Bell on Sidebar -->
+        <button class="dock-btn tooltip-wrap" id="btnToggleNotifsDock" title="Notifications & Live Alerts">
+          <i class="fa-solid fa-bell"></i>
+          <span class="badge-count" id="dockNotifBadge">2</span>
+          <span class="tooltip-text">Notifications & Alerts</span>
+        </button>
+
+        <!-- Quick Utilities -->
+        <button class="dock-btn tooltip-wrap" id="btnToggleTabsView" title="In-App Active Tabs">
+          <i class="fa-solid fa-table-columns"></i>
+          <span class="badge-count" id="activeTabsBadge" style="display: none;">0</span>
+          <span class="tooltip-text">Active In-Tab Apps</span>
+        </button>
+
+        <button class="dock-btn tooltip-wrap" id="btnToggleInbox" title="Universal Inbox & Tasks">
+          <i class="fa-solid fa-inbox"></i>
+          <span class="badge-count" id="inboxBadge">3</span>
+          <span class="tooltip-text">Inbox & Actions (Ctrl+I)</span>
+        </button>
+
+        <button class="dock-btn tooltip-wrap" id="btnToggleNotes" title="Quick Scratchpad">
+          <i class="fa-solid fa-note-sticky"></i>
+          <span class="tooltip-text">Scratchpad (Ctrl+N)</span>
+        </button>
+
+        <button class="dock-btn tooltip-wrap" id="btnTogglePomodoro" title="Focus Pomodoro Timer">
+          <i class="fa-solid fa-stopwatch" style="color: var(--accent-secondary);"></i>
+          <span class="tooltip-text">Focus Timer</span>
+        </button>
+
+        <button class="dock-btn tooltip-wrap" id="btnAddCustomApp" title="Add Custom App">
+          <i class="fa-solid fa-circle-plus"></i>
+          <span class="tooltip-text">Add Any App / URL</span>
+        </button>
+      </nav>
+
+      <div class="dock-divider"></div>
+
+      <!-- User Profile & Settings in Dock -->
+      <div class="dock-profile-avatar tooltip-wrap" id="btnDockProfile" title="Switch User Profile">
+        <span id="dockProfileAvatar">👨‍💻</span>
+        <span class="tooltip-text" id="dockProfileTooltip">User: Yogesh</span>
+      </div>
+
+      <button class="dock-btn tooltip-wrap" id="btnOpenSettings" title="Workspace Settings & App Removal" style="margin-top: 8px;">
+        <i class="fa-solid fa-gear"></i>
+        <span class="tooltip-text">Settings & App Manager</span>
+      </button>
+    </aside>
+
+    <!-- 2. MAIN VIEWPORT WRAPPER -->
+    <main class="main-wrapper">
+      
+      <!-- Top Application Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <!-- Search / Command Palette -->
+          <div class="header-search" id="btnOmniSearch">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span>Search apps, AI or prompt...</span>
+            <kbd>Ctrl K</kbd>
+          </div>
+
+          <!-- Working Category Pills (Including Social Media) -->
+          <div class="category-pills" id="categoryPillsContainer">
+            <button class="category-btn active" data-category="all">
+              <span>All</span>
+              <span class="badge-num" id="pillCountAll">21</span>
+            </button>
+            <button class="category-btn" data-category="Communication">
+              <i class="fa-solid fa-comments"></i>
+              <span>Chat</span>
+              <span class="badge-num" id="pillCountComm">7</span>
+            </button>
+            <button class="category-btn" data-category="AI Assistants">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>AI</span>
+              <span class="badge-num" id="pillCountAI">6</span>
+            </button>
+            <button class="category-btn" data-category="Social Media">
+              <i class="fa-brands fa-youtube"></i>
+              <span>Social</span>
+              <span class="badge-num" id="pillCountSocial">5</span>
+            </button>
+            <button class="category-btn" data-category="Productivity">
+              <i class="fa-solid fa-briefcase"></i>
+              <span>Work</span>
+              <span class="badge-num" id="pillCountWork">5</span>
+            </button>
+            <button class="category-btn" data-category="pinned">
+              <i class="fa-solid fa-star"></i>
+              <span>Favorites</span>
+              <span class="badge-num" id="pillCountPinned">9</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Notification Bell on Topbar -->
+          <button class="header-notif-btn" id="btnHeaderNotifs" title="Notifications & Live Alerts">
+            <i class="fa-solid fa-bell"></i>
+            <span class="notif-badge" id="headerNotifBadge">2</span>
+          </button>
+
+          <!-- Mini Pomodoro display -->
+          <div id="miniPomodoroDisplay" style="font-family: var(--font-mono); font-size: 12px; background: var(--bg-card); border: 1px solid var(--border-color); padding: 4px 8px; border-radius: 6px; display: flex; align-items: center; gap: 6px; cursor: pointer;" title="Click to open timer">
+            <i class="fa-solid fa-stopwatch" style="color: var(--accent-secondary);"></i>
+            <span id="miniTimerText">25:00</span>
+          </div>
+
+          <!-- Active User Profile Switcher -->
+          <button class="profile-badge-btn" id="btnHeaderProfile" title="Switch User Profile">
+            <span class="profile-badge-avatar" id="headerProfileAvatar">👨‍💻</span>
+            <span id="headerProfileName">Yogesh</span>
+            <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: var(--text-muted);"></i>
+          </button>
+
+          <!-- Theme switcher -->
+          <select id="themeSelector" class="form-control" style="padding: 4px 8px; font-size: 12px; height: 32px; width: auto; cursor: pointer;">
+            <option value="dark">🌙 Cyber Dark</option>
+            <option value="navy">🌊 Midnight Navy</option>
+            <option value="amoled">⬛ AMOLED Black</option>
+            <option value="light">☀️ Clean Light</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- Viewport Content Area -->
+      <section class="content-viewport">
+        
+        <!-- A. DASHBOARD VIEW -->
+        <div class="dashboard-view" id="dashboardView">
+          
+          <!-- Hero Banner with User Greeting -->
+          <div class="hero-banner">
+            <div>
+              <h1 class="hero-title" id="greetingTitle">Welcome back, Yogesh</h1>
+              <p class="hero-subtitle" id="userProfileSubtext">Your private workspace connects all communications, social media, AI assistants, and work tools in one tab with zero clutter.</p>
+            </div>
+            
+            <div class="quick-stats-bar">
+              <div class="stat-pill">
+                <i class="fa-solid fa-cubes"></i>
+                <div>
+                  <div class="stat-val" id="totalAppsCount">21</div>
+                  <div class="stat-label">Active Apps</div>
+                </div>
+              </div>
+              <div class="stat-pill">
+                <i class="fa-solid fa-bell"></i>
+                <div>
+                  <div class="stat-val" id="totalNotifsCount">2</div>
+                  <div class="stat-label">Live Alerts</div>
+                </div>
+              </div>
+              <div class="stat-pill">
+                <i class="fa-solid fa-inbox"></i>
+                <div>
+                  <div class="stat-val" id="pendingInboxCount">3</div>
+                  <div class="stat-label">Tasks Due</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick AI Prompt Dispatcher (Opens on Website Itself!) -->
+          <div class="ai-prompt-bar">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 13px; font-weight: 600; color: var(--text-primary);">
+                <i class="fa-solid fa-bolt" style="color: var(--accent-secondary); margin-right: 6px;"></i> Universal AI Prompt Launcher (Opens On-Site)
+              </span>
+              <span style="font-size: 11px; color: var(--text-muted);">Instant on-site AI response & in-tab access</span>
+            </div>
+            <div class="prompt-input-row">
+              <input type="text" id="aiPromptInput" class="form-control" placeholder="Ask Gemini, ChatGPT, or Claude anything directly on this website..." style="flex: 1;">
+              <button class="btn btn-primary" id="btnSendPromptGemini"><i class="fa-solid fa-wand-magic-sparkles"></i> Gemini</button>
+              <button class="btn btn-secondary" id="btnSendPromptChatGPT"><i class="fa-solid fa-brain"></i> ChatGPT</button>
+              <button class="btn btn-secondary" id="btnSendPromptClaude"><i class="fa-solid fa-sparkles"></i> Claude</button>
+            </div>
+          </div>
+
+          <!-- HOMEPAGE IN-WEBSITE AI ASSISTANT VIEWER (Opens on the site itself!) -->
+          <div class="homepage-ai-viewer" id="homepageAiViewer">
+            <div class="ai-viewer-header">
+              <div class="ai-tab-switcher">
+                <button class="ai-tab-btn active" data-ai-id="gemini" id="tabAiGemini">
+                  <i class="fa-solid fa-wand-magic-sparkles" style="color: #4E88F5;"></i> Google Gemini
+                </button>
+                <button class="ai-tab-btn" data-ai-id="chatgpt" id="tabAiChatGPT">
+                  <i class="fa-solid fa-brain" style="color: #10A37F;"></i> ChatGPT
+                </button>
+                <button class="ai-tab-btn" data-ai-id="claude" id="tabAiClaude">
+                  <i class="fa-solid fa-sparkles" style="color: #D97706;"></i> Claude AI
+                </button>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <button class="btn btn-secondary" id="btnAiCopyToClipboard" style="padding: 4px 10px; font-size: 11px;">
+                  <i class="fa-solid fa-copy"></i> Copy Prompt
+                </button>
+                <button class="btn btn-primary" id="btnAiOpenFullTab" style="padding: 4px 12px; font-size: 11px;">
+                  <i class="fa-solid fa-desktop"></i> Full Workspace View
+                </button>
+                <button class="card-action-btn" id="btnCloseAiViewer" title="Close AI Viewer">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="ai-viewer-content">
+              <div class="ai-active-prompt-box">
+                <div>
+                  <div style="font-size: 11px; font-weight: 600; color: var(--accent-primary); text-transform: uppercase; margin-bottom: 4px;">
+                    Active Prompt:
+                  </div>
+                  <div class="ai-prompt-quote" id="aiActivePromptDisplay">
+                    "Your prompt will appear here..."
+                  </div>
+                </div>
+                <button class="btn btn-secondary" id="btnAiSaveToScratchpad" style="padding: 4px 8px; font-size: 11px; white-space: nowrap;">
+                  <i class="fa-solid fa-note-sticky"></i> Save to Notes
+                </button>
+              </div>
+
+              <!-- In-Website AI Interactive Frame -->
+              <div id="aiInPageInteractiveContainer" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px; text-align: center;">
+                <div style="font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;" id="aiAssistantStatusTitle">
+                  <i class="fa-solid fa-circle-check" style="color: var(--accent-success);"></i> Google Gemini Connected On-Site
+                </div>
+                <p style="font-size: 12.5px; color: var(--text-secondary); max-width: 500px; margin: 0 auto 16px;">
+                  Your prompt is primed for <span id="activeAiNameLabel" style="color: var(--accent-primary); font-weight: 600;">Google Gemini</span> on this page.
+                </p>
+                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                  <a id="btnAiDirectOnSite" href="https://gemini.google.com" class="btn btn-primary" target="_self">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i> Open On Current Page
+                  </a>
+                  <button id="btnAiOpenWorkspaceTab" class="btn btn-secondary">
+                    <i class="fa-solid fa-table-columns"></i> In-Tab Workspace Mode
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Categorized Apps Container -->
+          <div id="appsSectionsContainer">
+            <!-- App category grids injected dynamically -->
+          </div>
+
+        </div>
+
+        <!-- B. IN-TAB WORKSPACE (Opens Apps directly on the tab itself!) -->
+        <div class="intab-workspace" id="intabWorkspace">
+          
+          <!-- In-App Top Tab Bar -->
+          <div class="workspace-tab-bar" id="workspaceTabBar">
+            <!-- Dynamic open app tabs injected here -->
+            <button class="tab-new-btn" id="btnNewWorkspaceTab" title="Open Another App in Tab">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+
+          <!-- In-Tab Navigation Toolbar -->
+          <div class="intab-toolbar">
+            <div class="intab-nav-controls">
+              <button class="pane-btn" id="btnBackToDashboard" title="Back to Dashboard"><i class="fa-solid fa-arrow-left"></i> Home</button>
+              <button class="pane-btn" id="btnReloadTabFrame" title="Reload Active App"><i class="fa-solid fa-arrows-rotate"></i></button>
+            </div>
+
+            <div class="intab-url-pill" id="intabUrlDisplay">
+              <i class="fa-solid fa-lock" style="color: var(--accent-success); margin-right: 6px; font-size: 10px;"></i>
+              <span id="activeAppUrlText">https://web.whatsapp.com</span>
+            </div>
+
+            <div class="intab-nav-controls">
+              <button class="pane-btn" id="btnDirectTabLaunch" title="Direct Launch (Instant In-Tab Navigation)"><i class="fa-solid fa-location-arrow"></i> Direct</button>
+              <button class="pane-btn" id="btnPopoutTabCompanion" title="Pop out Companion Window"><i class="fa-solid fa-up-right-from-square"></i> Pop out</button>
+              <button class="pane-btn" id="btnOpenInBrowserTab" title="Open in External Browser Tab"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+            </div>
+          </div>
+
+          <!-- In-Tab Frame Container -->
+          <div class="intab-frame-container" id="intabFrameContainer">
+            <!-- Active iframe or fallback banner injected dynamically -->
+          </div>
+
+        </div>
+
+      </section>
+    </main>
+
+    <!-- 3. LIVE NOTIFICATIONS CENTER DRAWER -->
+    <aside class="side-drawer" id="notificationsDrawer">
+      <div class="drawer-header">
+        <h2 style="font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-bell" style="color: var(--accent-warning);"></i> Live Notifications & Alerts
+        </h2>
+        <div style="display: flex; gap: 6px; align-items: center;">
+          <button class="card-action-btn" id="btnMarkAllNotifsRead" title="Mark all as read">
+            <i class="fa-solid fa-check-double"></i>
+          </button>
+          <button class="card-action-btn" id="btnClearAllNotifs" title="Clear all">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+          <button class="card-action-btn" id="btnCloseNotifs"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div class="drawer-content" style="gap: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted);">
+          <span>Automatic live alerts from apps & tasks</span>
+          <span id="unreadNotifsCounter" style="color: var(--accent-primary); font-weight: 600;">2 Unread</span>
+        </div>
+        <div id="notificationsList" style="display: flex; flex-direction: column; gap: 10px;">
+          <!-- Notifications injected dynamically -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- 4. UNIVERSAL INBOX & TASKS DRAWER -->
+    <aside class="side-drawer" id="inboxDrawer">
+      <div class="drawer-header">
+        <h2 style="font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-inbox" style="color: var(--accent-primary);"></i> <span id="inboxDrawerUser">Yogesh's</span> Inbox & Tasks
+        </h2>
+        <button class="card-action-btn" id="btnCloseInbox"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="drawer-content">
+        <!-- New Item Input -->
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="newInboxInput" class="form-control" placeholder="Add an urgent message or task..." style="flex: 1; font-size: 13px;">
+          <select id="newInboxPriority" class="form-control" style="width: 80px; font-size: 12px; padding: 4px;">
+            <option value="high">High</option>
+            <option value="medium" selected>Med</option>
+            <option value="low">Low</option>
+          </select>
+          <button class="btn btn-primary" id="btnAddInboxItem" style="padding: 0 12px;"><i class="fa-solid fa-plus"></i></button>
+        </div>
+
+        <!-- Inbox List -->
+        <div id="inboxList" style="display: flex; flex-direction: column; gap: 10px;">
+          <!-- Items injected dynamically -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- 5. QUICK SCRATCHPAD / NOTES DRAWER -->
+    <aside class="side-drawer" id="notesDrawer">
+      <div class="drawer-header">
+        <h2 style="font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-note-sticky" style="color: var(--accent-warning);"></i> <span id="notesDrawerUser">Yogesh's</span> Private Scratchpad
+        </h2>
+        <button class="card-action-btn" id="btnCloseNotes"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="drawer-content" style="display: flex; flex-direction: column; height: 100%;">
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Private auto-saved notes for the active profile:</p>
+        <textarea id="scratchpadArea" class="form-control" style="flex: 1; font-family: var(--font-mono); font-size: 13px; resize: none; line-height: 1.6;" placeholder="Type or paste private snippets, drafts, or ideas here..."></textarea>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+          <span id="scratchpadStatus" style="font-size: 11px; color: var(--text-muted);"><i class="fa-solid fa-check"></i> Saved locally</span>
+          <button class="btn btn-secondary" id="btnClearNotes" style="padding: 4px 10px; font-size: 11px;"><i class="fa-solid fa-trash-can"></i> Clear</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 6. FOCUS POMODORO TIMER DRAWER -->
+    <aside class="side-drawer" id="pomodoroDrawer">
+      <div class="drawer-header">
+        <h2 style="font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-stopwatch" style="color: var(--accent-secondary);"></i> Focus Productivity Timer
+        </h2>
+        <button class="card-action-btn" id="btnClosePomodoro"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="drawer-content" style="align-items: center; justify-content: center; text-align: center; gap: 24px;">
+        <div style="font-size: 48px; font-weight: 700; font-family: var(--font-mono); color: var(--text-primary); margin: 20px 0;" id="pomodoroBigTime">
+          25:00
+        </div>
+        <div style="display: flex; gap: 12px;">
+          <button class="btn btn-primary" id="btnStartPomodoro" style="padding: 10px 24px; font-size: 14px;"><i class="fa-solid fa-play"></i> Start Focus</button>
+          <button class="btn btn-secondary" id="btnPausePomodoro" style="padding: 10px 18px;"><i class="fa-solid fa-pause"></i> Pause</button>
+          <button class="btn btn-secondary" id="btnResetPomodoro" style="padding: 10px 18px;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 10px;">
+          <button class="btn btn-secondary" id="btnSetPomo25" style="padding: 4px 10px; font-size: 11px;">25m Work</button>
+          <button class="btn btn-secondary" id="btnSetPomo5" style="padding: 4px 10px; font-size: 11px;">5m Break</button>
+          <button class="btn btn-secondary" id="btnSetPomo15" style="padding: 4px 10px; font-size: 11px;">15m Break</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 7. USER PROFILE SWITCHER & MANAGER MODAL -->
+    <div class="modal-backdrop" id="profileModal">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2><i class="fa-solid fa-user-gear" style="color: var(--accent-primary);"></i> User Profiles & Account</h2>
+          <button class="card-action-btn" id="btnCloseProfileModal"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+          <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: var(--radius-md); padding: 12px 14px; font-size: 12.5px; color: #A7F3D0;">
+            <i class="fa-solid fa-shield-halved" style="margin-right: 6px;"></i>
+            <strong>Authenticated & Device-Isolated:</strong> Your profile and data are stored safely on your device.
+          </div>
+
+          <h3 style="font-size: 14px; font-weight: 600; color: var(--text-primary); margin-top: 6px;">Active Profiles on this Device:</h3>
+          <div id="profilesListContainer" style="display: flex; flex-direction: column; gap: 8px;">
+            <!-- Profile cards injected dynamically -->
+          </div>
+
+          <div style="border-top: 1px solid var(--border-color); padding-top: 14px; margin-top: 6px;">
+            <h4 style="font-size: 13px; font-weight: 600; margin-bottom: 8px;">+ Create Another Profile on this Device</h4>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="newProfileName" class="form-control" placeholder="Profile Name (e.g. Work, Personal)..." style="flex: 1;">
+              <select id="newProfileAvatar" class="form-control" style="width: 70px;">
+                <option value="👨‍💻">👨‍💻</option>
+                <option value="👩‍💻">👩‍💻</option>
+                <option value="👔">👔</option>
+                <option value="🚀">🚀</option>
+                <option value="⭐">⭐</option>
+              </select>
+              <button class="btn btn-primary" id="btnCreateProfile"><i class="fa-solid fa-plus"></i> Add</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer" style="justify-content: space-between;">
+          <button class="btn btn-danger" id="btnSignOutAccount" style="font-size: 12px;">
+            <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+          </button>
+          <button class="btn btn-primary" id="btnDoneProfileModal">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. SETTINGS & APP REMOVAL / CATALOG MODAL -->
+    <div class="modal-backdrop" id="settingsModal">
+      <div class="modal-box" style="max-width: 700px;">
+        <div class="modal-header">
+          <h2><i class="fa-solid fa-sliders" style="color: var(--accent-primary);"></i> App Manager & Complete Website Removal</h2>
+          <button class="card-action-btn" id="btnCloseSettingsModal"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+          
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h3 style="font-size: 14px; font-weight: 600; color: var(--text-primary);">
+                Manage Websites for: <span id="settingsCurrentProfileName" style="color: var(--accent-primary);">Yogesh</span>
+              </h3>
+              <p style="font-size: 12px; color: var(--text-muted);">Remove websites completely from your personal workspace or pin them to favorites.</p>
+            </div>
+            <button class="btn btn-secondary" id="btnRestoreDefaultApps" style="font-size: 12px; padding: 5px 10px;" title="Restore all default communication & AI apps">
+              <i class="fa-solid fa-rotate-left"></i> Restore Default Catalog
+            </button>
+          </div>
+
+          <!-- Search in settings -->
+          <input type="text" id="settingsSearchApp" class="form-control" placeholder="Search apps to manage or remove..." style="font-size: 13px;">
+
+          <div id="settingsAppsList" style="display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; padding-right: 4px;">
+            <!-- Dynamic app manager items injected here -->
+          </div>
+
+          <h3 style="font-size: 14px; font-weight: 600; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 6px; margin-top: 6px;">
+            Notification Preferences
+          </h3>
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--bg-card); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <div style="font-size: 13px;">
+              <div>Automatic Live Event & App Notifications</div>
+              <div style="font-size: 11px; color: var(--text-muted);">Receive real-time alerts when new events, videos, or tasks happen.</div>
+            </div>
+            <input type="checkbox" id="toggleLiveNotifs" checked style="width: 18px; height: 18px; accent-color: var(--accent-primary); cursor: pointer;">
+          </div>
+
+          <h3 style="font-size: 14px; font-weight: 600; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 6px; margin-top: 6px;">
+            Profile Data Backup
+          </h3>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-secondary" id="btnExportConfig"><i class="fa-solid fa-download"></i> Export Profile JSON</button>
+            <label class="btn btn-secondary" style="cursor: pointer;">
+              <i class="fa-solid fa-upload"></i> Import Profile JSON
+              <input type="file" id="importConfigFile" accept=".json" style="display: none;">
+            </label>
+            <button class="btn btn-danger" id="btnResetConfig"><i class="fa-solid fa-trash-can"></i> Reset Profile Data</button>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" id="btnDoneSettings">Save & Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. ADD CUSTOM APP MODAL -->
+    <div class="modal-backdrop" id="customAppModal">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2><i class="fa-solid fa-circle-plus" style="color: var(--accent-primary);"></i> Connect Custom Website / App</h2>
+          <button class="card-action-btn" id="btnCloseCustomAppModal"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>App Name *</label>
+            <input type="text" id="customAppName" class="form-control" placeholder="e.g. Linear, Jira, Discord, Internal CRM">
+          </div>
+          <div class="form-group">
+            <label>App Web URL *</label>
+            <input type="url" id="customAppUrl" class="form-control" placeholder="https://app.example.com">
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="customAppCategory" class="form-control">
+              <option value="Communication">Communication</option>
+              <option value="AI Assistants">AI Assistants</option>
+              <option value="Social Media">Social Media</option>
+              <option value="Productivity" selected>Productivity</option>
+              <option value="Custom">Custom</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Accent Color</label>
+            <input type="color" id="customAppColor" class="form-control" value="#6366F1" style="height: 40px; padding: 4px; cursor: pointer;">
+          </div>
+          <div class="form-group">
+            <label>Short Description (Optional)</label>
+            <input type="text" id="customAppDesc" class="form-control" placeholder="e.g. Issue tracker, video feed, or sprint boards">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnCancelCustomApp">Cancel</button>
+          <button class="btn btn-primary" id="btnSaveCustomApp"><i class="fa-solid fa-check"></i> Add to Workspace</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. COMMAND PALETTE (CTRL+K) -->
+    <div class="modal-backdrop" id="paletteModal">
+      <div class="palette-modal">
+        <div class="palette-input-wrap">
+          <i class="fa-solid fa-magnifying-glass" style="color: var(--text-muted);"></i>
+          <input type="text" id="paletteSearchInput" class="palette-input" placeholder="Type app name (YouTube, WhatsApp, Gemini, Teams...) or prompt..." autocomplete="off">
+          <kbd style="font-size: 11px; background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px;">ESC</kbd>
+        </div>
+        <div class="palette-results" id="paletteResults">
+          <!-- Results injected dynamically -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Load Data and Main Application Engine -->
+  <script src="apps-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
